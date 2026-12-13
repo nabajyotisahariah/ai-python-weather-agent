@@ -60,7 +60,7 @@ gcloud redis clusters create ai-weather-redis \
 gcloud redis clusters create ai-weather-redis \
   --region=asia-south2 \
   --network=projects/weather-project-prod-511603/global/networks/default \
-  --shard-count=1 \
+  --shard-count=3 \
   --replica-count=1
 ```
 

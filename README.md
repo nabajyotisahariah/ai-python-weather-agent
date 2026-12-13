@@ -63,6 +63,9 @@ Create and activate a virtual environment:
 PowerShell:
 ```powershell
 python -m venv .venv
+or
+py -3.11 -m venv .venv [For a Python 3.11 virtual environment]
+
 .\.venv\Scripts\Activate.ps1
 python --version
 ```
@@ -70,6 +73,9 @@ python --version
 Bash/Zsh:
 ```bash
 python -m venv .venv
+or
+py -3.11 -m venv .venv [For a Python 3.11 virtual environment]
+
 source .venv/bin/activate
 python --version
 ```
