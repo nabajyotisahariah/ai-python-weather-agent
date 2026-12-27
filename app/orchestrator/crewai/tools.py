@@ -1,6 +1,7 @@
 # orchestrator/crewai/tools.py
 import logging
 from collections.abc import Callable
+import json
 
 from crewai import Crew
 from crewai.tools import tool
@@ -13,8 +14,84 @@ from app.agents.crewai import (
 )
 from app.guardrails.input_guardrails import validate_query
 from app.guardrails.tool_guardrails import validate_tool_call
+from app.services.mcp_weather_service import MCPWeatherServiceError, mcp_weather_service
 
 logger = logging.getLogger(__name__)
+
+
+def _format_mcp_result(result: object) -> str:
+    if isinstance(result, str):
+        return result
+    return json.dumps(result)
+
+
+def _get_current_weather_mcp(
+    city: str,
+    on_city_resolved: Callable[[str], None] | None = None,
+) -> str:
+    validate_tool_call("get_weather", {"city": city})
+    try:
+        result = mcp_weather_service.call_tool("get_weather", {"city": city})
+    except MCPWeatherServiceError as exc:
+        logger.error("MCP get_weather call failed: %s", exc)
+        raise
+    if on_city_resolved is not None:
+        on_city_resolved(city)
+    return _format_mcp_result(result)
+
+
+def _get_weather_forecast_mcp(
+    city: str,
+    days: int = 7,
+    on_city_resolved: Callable[[str], None] | None = None,
+) -> str:
+    validate_tool_call("get_weather_forecast", {"city": city, "days": days})
+    try:
+        result = mcp_weather_service.call_tool(
+            "get_weather_forecast",
+            {"city": city, "days": days},
+        )
+    except MCPWeatherServiceError as exc:
+        logger.error("MCP get_weather_forecast call failed: %s", exc)
+        raise
+    if on_city_resolved is not None:
+        on_city_resolved(city)
+    return _format_mcp_result(result)
+
+
+def _search_faq_mcp(query: str) -> str:
+    validate_tool_call("search_faq", {"query": query})
+    try:
+        result = mcp_weather_service.call_tool("search_faq", {"query": query})
+    except MCPWeatherServiceError as exc:
+        logger.error("MCP search_faq call failed: %s", exc)
+        raise
+    return _format_mcp_result(result)
+
+
+def create_mcp_weather_tools(
+    on_city_resolved: Callable[[str], None],
+):
+    @tool("get_current_weather")
+    def get_current_weather_for_request(city: str) -> str:
+        """Get current weather through the application's MCP server."""
+        return _get_current_weather_mcp(city, on_city_resolved)
+
+    @tool("get_weather_forecast")
+    def get_weather_forecast_for_request(city: str, days: int = 7) -> str:
+        """Get a weather forecast through the application's MCP server."""
+        return _get_weather_forecast_mcp(city, days, on_city_resolved)
+
+    @tool("search_faq")
+    def search_faq_for_request(query: str) -> str:
+        """Search weather FAQs through the application's MCP server."""
+        return _search_faq_mcp(query)
+
+    return [
+        get_current_weather_for_request,
+        get_weather_forecast_for_request,
+        search_faq_for_request,
+    ]
 
 def run_weather_agent(city: str) -> str:
 

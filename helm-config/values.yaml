@@ -10,6 +10,7 @@ container:
 
 environment:
   ENVIRONMENT: production
+  MCP_SERVER_URL: http://weather-mcp:80/mcp
 
 resources:
   requests:

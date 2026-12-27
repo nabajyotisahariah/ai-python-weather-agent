@@ -7,7 +7,10 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from urllib import response
 from crewai import Crew, Process, Agent, Task
-from app.orchestrator.crewai.agents import create_weather_orchestrator
+from app.orchestrator.crewai.agents import (
+    create_mcp_weather_orchestrator,
+    create_weather_orchestrator,
+)
 from app.orchestrator.crewai.tasks import create_weather_task
 from app.cache.redis_cache import AsyncRedisCache
 from app.guardrails.input_guardrails import validate_query
@@ -130,6 +133,53 @@ class CrewAIOrchestrator:
         # Update the context with the latest query and result 
         await self.set_user_hitl(query, result.raw, session_id, user_id)
 
+        return [result.raw, cache_key, False]
+
+    async def run_weather_orchestrator_hitl_mcp(
+        self,
+        query: str,
+        session_id: str | None = None,
+        user_id: str | None = None,
+    ) -> str:
+        query = validate_query(query)
+        query_str = query.casefold().replace(" ", "_")
+        cache_key = (
+            f"weather:orchestrator:hitl:mcp:"
+            f"{query_str}:{session_id}:{user_id}"
+        )
+
+        self.logger.info(
+            "Executing MCP run_weather_orchestrator_hitl_mcp with query: %s",
+            query,
+        )
+
+        cached_context = await self.redis_context.get_history(session_id, user_id)
+        resolved_cities: list[str] = []
+        agent: Agent = create_mcp_weather_orchestrator(resolved_cities.append)
+        task: Task = create_weather_task(
+            agent=agent,
+            query=query,
+            cached_context=cached_context if cached_context else None,
+        )
+
+        crew = Crew(
+            agents=[agent],
+            tasks=[task],
+            process=Process.sequential,
+            cache=True,
+            verbose=True,
+        )
+
+        result = await crew.kickoff_async()
+
+        if resolved_cities and session_id is not None:
+            await self.redis_context.set_resolved_city(
+                session_id,
+                user_id,
+                resolved_cities[-1],
+            )
+
+        await self.set_user_hitl(query, result.raw, session_id, user_id)
         return [result.raw, cache_key, False]
    
     async def set_user_hitl(self, query: str, message: str, session_id: str | None = None, user_id: str | None = None) -> None:

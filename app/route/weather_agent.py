@@ -140,3 +140,48 @@ async def post_weather_semantic_hitl_route(
     except Exception as exc:
         logger.error("Unexpected error: %s", str(exc))
         return generic_api_response(400, Status.FAIL, str(exc))
+
+
+@router.post("/weather/agent-mcp/semantic/hitl", summary="Weather Agent MCP (POST)", description="Returns current weather and forecast through the application's MCP server.", tags=["System"], response_model_exclude_none=True)
+async def post_weather_semantic_hitl_mcp_route(
+    request: WeatherRequest,
+    service: WeatherAgentInterface = Depends(get_weather_agent_service),
+) -> AgentResponse:
+    """Return weather information using the MCP-backed semantic HITL flow."""
+
+    try:
+        query_val = validate_query(request.query)
+
+        user_id = "default_user".lower()
+        session_id = (
+            request.session_id.lower()
+            if request.session_id is not None
+            else None
+        )
+
+        if session_id is None or len(session_id) <= 5:
+            logger.warning(
+                "User ID or Session ID is None or invalid. Using default values."
+            )
+            raise HTTPException("Session ID is None or invalid")
+
+        logger.info(
+            "Fetching current weather /weather/agent-mcp/semantic/hitl "
+            "for city (POST): %s",
+            query_val,
+        )
+        return await service.process_weather_hitl_semantic_mcp(
+            query_val,
+            session_id=session_id,
+            user_id=user_id,
+        )
+
+    except GuardrailViolation as exc:
+        return generic_api_response(400, Status.FAIL, str(exc))
+    except CityNotFoundError as exc:
+        return generic_api_response(404, Status.FAIL, str(exc))
+    except HTTPException as exc:
+        return generic_api_response(400, Status.FAIL, str(exc))
+    except Exception as exc:
+        logger.error("Unexpected error: %s", str(exc))
+        return generic_api_response(400, Status.FAIL, str(exc))

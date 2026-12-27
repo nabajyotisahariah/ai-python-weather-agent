@@ -62,3 +62,13 @@ class WeatherAgentInterface(ABC):
                 AgentResponse: The structured response from the agent.
             """
             pass
+
+    @abstractmethod
+    async def process_weather_hitl_semantic_mcp(
+        self,
+        query: str,
+        session_id: str,
+        user_id: str,
+    ) -> AgentResponse:
+        """Process a semantic HITL weather query through the MCP server."""
+        pass

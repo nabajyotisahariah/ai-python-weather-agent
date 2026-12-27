@@ -17,7 +17,7 @@ pytest
 pytest-asyncio
 #redis
 langfuse==4.15.6
-mcp[cli]
+mcp[cli]<2
 redis>=5 
 openai 
 numpy

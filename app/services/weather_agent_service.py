@@ -341,3 +341,142 @@ class WeatherAgentService(WeatherAgentInterface):
             data="intent: {}, location: {}, scope: {}".format(intent, cache_city, scope) if cache_dimensions else None,
             isSemanticCached=False,
         )
+
+    async def process_weather_hitl_semantic_mcp(
+        self,
+        query: str,
+        session_id: str,
+        user_id: str,
+    ) -> AgentResponse:
+        """Process the semantic HITL flow with weather tools from MCP."""
+
+        query = validate_query(query)
+        resolved_city = await self.crewai_orchestrator.get_resolved_city(
+            session_id,
+            user_id,
+        )
+        self.logger.info(
+            "process_weather_hitl_semantic_mcp resolved_city %s",
+            resolved_city,
+        )
+
+        action_intent = detect_consequential_action(query)
+        if action_intent:
+            approval = await self.crewai_orchestrator.create_pending(
+                session_id=session_id,
+                user_id=user_id,
+                action=action_intent.action,
+                payload={"query": query},
+            )
+            return AgentResponse(
+                status=Status.PENDING_APPROVAL,
+                message=(
+                    "Raised a pending approval for the action: "
+                    f"{action_intent.action}"
+                ),
+                data={"approval_id": approval["approval_id"]},
+                isCached=False,
+                cacheKey=None,
+            )
+
+        if needs_location_clarification(query, resolved_city=resolved_city):
+            clarification_msg = (
+                "Which city would you like the weather forecast for?"
+            )
+            await self.crewai_orchestrator.set_user_hitl(
+                query,
+                clarification_msg,
+                session_id,
+                user_id,
+            )
+            return AgentResponse(
+                status=Status.PENDING_CLARIFICATION,
+                message=clarification_msg,
+                data=None,
+                isCached=False,
+                cacheKey=None,
+            )
+
+        cache_dimensions = _semantic_cache_dimensions(query)
+        intent = None
+        scope = None
+        location_matches = (
+            resolved_city is not None
+            and _query_matches_resolved_city(query, resolved_city)
+        )
+
+        if (
+            cache_dimensions is not None
+            and resolved_city is not None
+            and location_matches
+        ):
+            intent, scope = cache_dimensions
+            await self._initialize_semantic_cache()
+            cached_response = await self.semantic_cache.get_semantic_cache(
+                query,
+                intent=intent,
+                location=resolved_city,
+                scope=scope,
+            )
+            if cached_response is not None:
+                await self.crewai_orchestrator.set_user_hitl(
+                    query,
+                    cached_response,
+                    session_id,
+                    user_id,
+                )
+                return AgentResponse(
+                    status=Status.SUCCESS,
+                    message=cached_response,
+                    data=(
+                        "intent: {}, location: {}, scope: {}".format(
+                            intent,
+                            resolved_city,
+                            scope,
+                        )
+                    ),
+                    isSemanticCached=True,
+                )
+
+        response, cache_key, is_cached = (
+            await self.crewai_orchestrator.run_weather_orchestrator_hitl_mcp(
+                query,
+                session_id=session_id,
+                user_id=user_id,
+            )
+        )
+
+        cache_city = resolved_city
+        if cache_dimensions is not None:
+            intent, scope = cache_dimensions
+            cache_city = await self.crewai_orchestrator.get_resolved_city(
+                session_id,
+                user_id,
+            )
+            if (
+                cache_city is not None
+                and _query_matches_resolved_city(query, cache_city)
+            ):
+                await self._initialize_semantic_cache()
+                await self.semantic_cache.set_semantic_cache(
+                    query,
+                    str(response),
+                    intent=intent,
+                    location=cache_city,
+                    scope=scope,
+                )
+
+        return AgentResponse(
+            status=Status.SUCCESS,
+            message=str(response),
+            data=(
+                "intent: {}, location: {}, scope: {}".format(
+                    intent,
+                    cache_city,
+                    scope,
+                )
+                if cache_dimensions
+                else None
+            ),
+            isSemanticCached=False,
+        )

@@ -70,6 +70,7 @@ class Settings(BaseSettings):
     # Weather
     weather_api_url: str = "https://wttr.in"
     weather_timeout_seconds: float = 6.0
+    mcp_server_url: str = "http://localhost:8100/mcp"
     waqi_api_url: str = "https://api.waqi.info"
     waqi_api_token: str | None = None
 

@@ -30,6 +30,8 @@ spec:
           env:
             - name: ENVIRONMENT
               value: {{ .Values.environment.ENVIRONMENT | quote }}
+            - name: MCP_SERVER_URL
+              value: {{ .Values.environment.MCP_SERVER_URL | quote }}
 
           resources:
             requests:
