@@ -1,0 +1,8 @@
+$kind: http-request
+name: 1.3 api/v1/weather/langgraph
+description: ""
+url: http://localhost:8000/api/v1/weather/langgraph?city=what is the temp in noida
+method: GET
+queryParams:
+  city: what is the temp in noida
+order: 13000

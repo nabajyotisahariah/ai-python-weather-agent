@@ -1,0 +1,9 @@
+$kind: http-request
+name: 2.1 api/v1/weather/forecast
+description: ""
+url: http://localhost:8000/api/v1/weather/forecast?city=what is weather forecast
+  of Noida
+method: GET
+queryParams:
+  city: what is weather forecast of Noida
+order: 12000

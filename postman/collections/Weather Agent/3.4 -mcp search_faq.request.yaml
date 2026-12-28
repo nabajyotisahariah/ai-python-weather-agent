@@ -1,0 +1,33 @@
+$kind: http-request
+name: 3.4 /mcp search_faq
+description: ""
+url: "{{baseUrl}}/mcp"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json, text/event-stream
+  MCP-Protocol-Version: 2025-06-18
+body:
+  type: json
+  content: "{\r
+
+    \    \"jsonrpc\": \"2.0\",\r
+
+    \    \"id\": 3,\r
+
+    \    \"method\": \"tools/call\",\r
+
+    \    \"params\": {\r
+
+    \        \"name\": \"search_faq\",\r
+
+    \        \"arguments\": {\r
+
+    \            \"query\": \"What does a weather request cost?\"\r
+
+    \        }\r
+
+    \    }\r
+
+    }"
+order: 8733

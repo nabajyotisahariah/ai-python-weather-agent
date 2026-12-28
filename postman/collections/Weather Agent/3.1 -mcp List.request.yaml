@@ -1,0 +1,23 @@
+$kind: http-request
+name: 3.1 /mcp List
+description: ""
+url: "{{baseUrl}}/mcp"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json, text/event-stream
+  MCP-Protocol-Version: 2025-06-18
+body:
+  type: json
+  content: "{\r
+
+    \      \"jsonrpc\": \"2.0\",\r
+
+    \      \"id\": 2,\r
+
+    \      \"method\": \"tools/list\",\r
+
+    \      \"params\": {}\r
+
+    \    }"
+order: 7000

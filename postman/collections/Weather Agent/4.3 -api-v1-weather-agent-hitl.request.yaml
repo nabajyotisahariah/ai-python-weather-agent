@@ -1,0 +1,36 @@
+$kind: http-request
+name: 4.3 /api/v1/weather/agent/hitl
+description: ""
+url: http://localhost:8000/api/v1/weather/agent/hitl
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    /*\"query\": \"What is the temparature for Noida?\",*/\r
+
+    \    /*\"query\": \"What is the AQI for Noida?\",*/\r
+
+    \    /*\"query\": \"What is the weather forecast for Noida?\",*/\r
+
+    \    /*\"query\": \"Is this API free?\",*/\r
+
+    \    /*\"query\": \"What is the current weather in Delhi, and what is the
+    forecast for the upcoming days?\",*/\r
+
+    \    /*\"query\": \"What is the current weather & AQI of Delhi, and what is
+    the forecast for the upcoming days?\",*/\r
+
+    \    /*\"query\": \"What is the current weather & AQI of Delhi, and what is
+    the forecast? Is this API  free?\",*/\r
+
+    \    /* Human in the Loop */\r
+
+    \    /*\"query\":\"Shall I required an umbrella for tomorrow?\",*/\r
+
+    \    \"query\":\"I am based out of Noida?\",\r
+
+    \    \"session_id\": \"weather-session-22\"\r
+
+    }"
+order: 5000

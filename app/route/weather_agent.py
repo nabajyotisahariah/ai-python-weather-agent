@@ -25,7 +25,7 @@ async def post_weather_forecast_route(
     request: WeatherRequest,
     service: WeatherAgentInterface = Depends(get_weather_agent_service),
 ) -> AgentResponse:
-    """Return the current weather & weather forecast for a city using a POST request."""
+    """Return the current current-weather, forecast, air-quality for a city, and FAQ agents using CrewAI POST request."""
     query_val = request.query if request.query is not None else request.city
     
     try:
@@ -58,7 +58,8 @@ async def post_weather_forecast_route_langgraph(
     request: WeatherRequest,
     service: WeatherAgentInterface = Depends(get_weather_agent_service),
 ) -> AgentResponse:
-    """Return the current weather & weather forecast for a city using a POST request."""
+    """Return the current current-weather, forecast, air-quality for a city, and FAQ agents using Langgraph POST request."""
+
     query_val = request.query if request.query is not None else request.city
     
     try:
@@ -80,8 +81,8 @@ async def post_weather_hitl_route(
     request: WeatherRequest,
     service: WeatherAgentInterface = Depends(get_weather_agent_service),
 ) -> AgentResponse:
-    """Return the current weather & weather forecast for a city using a POST request."""
-    
+    """Return the current current-weather, forecast, air-quality for a city, and FAQ agents using CrewAI HITL POST request."""
+
     try:
         query_val = request.query
 
@@ -113,8 +114,8 @@ async def post_weather_semantic_hitl_route(
     request: WeatherRequest,
     service: WeatherAgentInterface = Depends(get_weather_agent_service),
 ) -> AgentResponse:
-    """Return the current weather & weather forecast for a city using a POST request."""
-    
+    """Return the current current-weather, forecast, air-quality for a city, and FAQ agents using CrewAI HITL Semantic Search POST request."""
+
     try:
         query_val = request.query
 
@@ -147,7 +148,8 @@ async def post_weather_semantic_hitl_mcp_route(
     request: WeatherRequest,
     service: WeatherAgentInterface = Depends(get_weather_agent_service),
 ) -> AgentResponse:
-    """Return weather information using the MCP-backed semantic HITL flow."""
+    """Return the current current-weather, forecast, air-quality for a city, and FAQ agents using CrewAI HITL Semantic Search via MCP POST request."""
+    
 
     try:
         query_val = validate_query(request.query)
