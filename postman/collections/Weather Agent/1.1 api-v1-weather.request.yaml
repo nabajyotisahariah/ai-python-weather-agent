@@ -5,4 +5,4 @@ url: http://localhost:8000/api/v1/weather?city=Noida
 method: GET
 queryParams:
   city: Noida
-order: 14000
+order: 15000

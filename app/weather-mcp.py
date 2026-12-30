@@ -6,10 +6,10 @@ import logging
 from app.utils.logger import setup_logging
 from app.config import settings
 from app.tools.mcp.weather_tools import (
-    get_weather,
-    get_weather_forecast,
-    get_weather_aqi,
-    search_faq,
+    get_mcp_weather,
+    get_mcp_weather_forecast,
+    get_mcp_weather_aqi,
+    get_mcp_faq,
 )
 
 setup_logging()
@@ -28,10 +28,10 @@ mcp = FastMCP(
     instructions="""
     Weather MCP server for retrieving current weather and forecast information, as well as FAQ.
 
-    Use get_weather for current weather conditions.
-    Use get_weather_forecast for forecast information.
-    Use get_weather_aqi for current air quality information.
-    Use search_faq for querying the Weather FAQ knowledge base.
+    Use get_mcp_weather for current weather conditions.
+    Use get_mcp_weather_forecast for forecast information.
+    Use get_mcp_weather_aqi for current air quality information.
+    Use get_mcp_faq for querying the Weather FAQ knowledge base.
     """,
 )
 
@@ -41,10 +41,10 @@ mcp = FastMCP(
 
 logging.info("MCP Tools initialize")
 
-mcp.tool()(get_weather)
-mcp.tool()(get_weather_forecast)
-mcp.tool()(get_weather_aqi)
-mcp.tool()(search_faq)
+mcp.tool()(get_mcp_weather)
+mcp.tool()(get_mcp_weather_forecast)
+mcp.tool()(get_mcp_weather_aqi)
+mcp.tool()(get_mcp_faq)
 
 # ---------------------------------------------------------
 # Transport Security

@@ -1,0 +1,27 @@
+$kind: http-request
+name: 4.1 /api/v1/weather/multiagent[CrewAi]
+description: ""
+url: http://localhost:8000/api/v1/weather/multiagent
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    /*\"query\": \"What is the temparature for Noida?\",*/\r
+
+    \    /*\"query\": \"What is the AQI for Noida?\",*/\r
+
+    \    /*\"query\": \"What is the weather forecast for Noida?\",*/\r
+
+    \    /*\"query\": \"Is this API free?\",*/\r
+
+    \    /*\"query\": \"What is the current weather in Delhi, and what is the forecast for the upcoming days?\",*/\r
+
+    \    /*\"query\": \"What is the current weather & AQI of Delhi, and what is the forecast for the upcoming days?\",*/\r
+
+    \    \"query\": \"What is the current weather & AQI of Delhi, and what is the forecast? Is this API  free?\",\r
+
+    \    \"session_id\": \"weather-session-123\"\r
+
+    }"
+order: 6000

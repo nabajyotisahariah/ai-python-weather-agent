@@ -1,7 +1,7 @@
 $kind: http-request
-name: 4.3 /api/v1/weather/agent/hitl
+name: 4.3 /api/v1/weather/multiagent/hitl
 description: ""
-url: http://localhost:8000/api/v1/weather/agent/hitl
+url: http://localhost:8000/api/v1/weather/multiagent/hitl
 method: POST
 body:
   type: json
@@ -15,14 +15,11 @@ body:
 
     \    /*\"query\": \"Is this API free?\",*/\r
 
-    \    /*\"query\": \"What is the current weather in Delhi, and what is the
-    forecast for the upcoming days?\",*/\r
+    \    /*\"query\": \"What is the current weather in Delhi, and what is the forecast for the upcoming days?\",*/\r
 
-    \    /*\"query\": \"What is the current weather & AQI of Delhi, and what is
-    the forecast for the upcoming days?\",*/\r
+    \    /*\"query\": \"What is the current weather & AQI of Delhi, and what is the forecast for the upcoming days?\",*/\r
 
-    \    /*\"query\": \"What is the current weather & AQI of Delhi, and what is
-    the forecast? Is this API  free?\",*/\r
+    \    /*\"query\": \"What is the current weather & AQI of Delhi, and what is the forecast? Is this API  free?\",*/\r
 
     \    /* Human in the Loop */\r
 

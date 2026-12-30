@@ -72,12 +72,12 @@ def _search_faq_mcp(query: str) -> str:
 def create_mcp_weather_tools(
     on_city_resolved: Callable[[str], None],
 ):
-    @tool("get_current_weather")
+    @tool("get_mcp_current_weather")
     def get_current_weather_for_request(city: str) -> str:
         """Get current weather through the application's MCP server."""
         return _get_current_weather_mcp(city, on_city_resolved)
 
-    @tool("get_weather_forecast")
+    @tool("get_mcp_weather_forecast")
     def get_weather_forecast_for_request(city: str, days: int = 7) -> str:
         """Get a weather forecast through the application's MCP server."""
         return _get_weather_forecast_mcp(city, days, on_city_resolved)

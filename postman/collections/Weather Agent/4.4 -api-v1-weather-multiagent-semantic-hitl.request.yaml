@@ -1,17 +1,17 @@
 $kind: http-request
-name: 4.5 /api/v1/weather/agent-mcp/semantic/hitl [MCP]
+name: 4.4 /api/v1/weather/multiagent/semantic/hitl
 description: ""
-url: http://localhost:8000/api/v1/weather/agent-mcp/semantic/hitl
+url: http://localhost:8000/api/v1/weather/multiagent/semantic/hitl
 method: POST
 body:
   type: json
   content: "{\r
 
-    \    \"query\": \"What is the temparature for Noida?\",\r
+    \    /*\"query\": \"What is the temparature for Noida?\",*/\r
 
     \    /*\"query\": \"What is the AQI for Noida?\",*/\r
 
-    \    /*\"query\": \"What is the weather forecast for Noida?\",*/\r
+    \    \"query\": \"What is the weather forecast for Noida?\",\r
 
     \    /*\"query\": \"Is this API free?\",*/\r
 
@@ -31,11 +31,11 @@ body:
 
     \    /*\"query\": \"What is the current weather & AQI of Delhi, and what is the forecast? Is this API  free?\",*/\r
 
-    \    /*\"query\": \"Current weather & AQI of Noida, and what is the forecast? Is this API  free?\",*/\r
+    \    /*\"query\": \"Current weather & AQI of Delhi, and what is the forecast? Is this API  free?\",*/\r
 
     \    \r
 
     \    \"session_id\": \"weather-session-23\"\r
 
     }"
-order: 3000
+order: 4000

@@ -20,7 +20,7 @@ weather_agent_service: WeatherAgentInterface = WeatherAgentService()
 def get_weather_agent_service() -> WeatherAgentInterface:
     return weather_agent_service
 
-@router.post("/weather/agent", summary="Weather Agent (POST)", description="Returns the current Weather & forecast of the API using a JSON body.", tags=["System"], response_model_exclude_none=True)
+@router.post("/weather/multiagent", summary="Weather Agent (POST)", description="Returns the current Weather & forecast of the API using a JSON body.", tags=["System"], response_model_exclude_none=True)
 async def post_weather_forecast_route(
     request: WeatherRequest,
     service: WeatherAgentInterface = Depends(get_weather_agent_service),
@@ -53,7 +53,7 @@ async def post_weather_forecast_route(
         return generic_api_response(400, Status.FAIL, str(exc))
 
 
-@router.post("/weather/agent/langgraph", summary="Weather Agent (POST)", description="Returns the current Weather & forecast of the API using a JSON body.", tags=["System"], response_model_exclude_none=True)
+@router.post("/weather/multiagent/langgraph", summary="Weather Agent (POST)", description="Returns the current Weather & forecast of the API using a JSON body.", tags=["System"], response_model_exclude_none=True)
 async def post_weather_forecast_route_langgraph(
     request: WeatherRequest,
     service: WeatherAgentInterface = Depends(get_weather_agent_service),
@@ -76,7 +76,7 @@ async def post_weather_forecast_route_langgraph(
         return generic_api_response(502, Status.FAIL, str(exc))
 
 
-@router.post("/weather/agent/hitl", summary="Weather Agent (POST)", description="Returns the current Weather & forecast of the API using a JSON body.", tags=["System"], response_model_exclude_none=True)
+@router.post("/weather/multiagent/hitl", summary="Weather Agent (POST)", description="Returns the current Weather & forecast of the API using a JSON body.", tags=["System"], response_model_exclude_none=True)
 async def post_weather_hitl_route(
     request: WeatherRequest,
     service: WeatherAgentInterface = Depends(get_weather_agent_service),
@@ -109,7 +109,7 @@ async def post_weather_hitl_route(
         logger.error("Unexpected error: %s", str(exc))
         return generic_api_response(400, Status.FAIL, str(exc))
 
-@router.post("/weather/agent/semantic/hitl", summary="Weather Agent (POST)", description="Returns the current Weather & forecast of the API using a JSON body.", tags=["System"], response_model_exclude_none=True)
+@router.post("/weather/multiagent/semantic/hitl", summary="Weather Agent (POST)", description="Returns the current Weather & forecast of the API using a JSON body.", tags=["System"], response_model_exclude_none=True)
 async def post_weather_semantic_hitl_route(
     request: WeatherRequest,
     service: WeatherAgentInterface = Depends(get_weather_agent_service),
@@ -143,7 +143,7 @@ async def post_weather_semantic_hitl_route(
         return generic_api_response(400, Status.FAIL, str(exc))
 
 
-@router.post("/weather/agent-mcp/semantic/hitl", summary="Weather Agent MCP (POST)", description="Returns current weather and forecast through the application's MCP server.", tags=["System"], response_model_exclude_none=True)
+@router.post("/weather/multiagent/semantic/hitl/mcp", summary="Weather Agent MCP (POST)", description="Returns current weather and forecast through the application's MCP server.", tags=["System"], response_model_exclude_none=True)
 async def post_weather_semantic_hitl_mcp_route(
     request: WeatherRequest,
     service: WeatherAgentInterface = Depends(get_weather_agent_service),
@@ -168,7 +168,7 @@ async def post_weather_semantic_hitl_mcp_route(
             raise HTTPException("Session ID is None or invalid")
 
         logger.info(
-            "Fetching current weather /weather/agent-mcp/semantic/hitl "
+            "Fetching current weather /weather/multiagent/semantic/hitl/mcp "
             "for city (POST): %s",
             query_val,
         )

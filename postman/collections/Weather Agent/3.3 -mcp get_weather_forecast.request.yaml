@@ -19,7 +19,7 @@ body:
 
     \    \"params\": {\r
 
-    \      \"name\": \"get_weather_forecast\",\r
+    \      \"name\": \"get_mcp_weather_forecast\",\r
 
     \      \"arguments\": {\r
 

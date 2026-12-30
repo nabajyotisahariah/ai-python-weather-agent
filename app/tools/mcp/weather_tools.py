@@ -22,8 +22,7 @@ weather_forecast_service = WeatherForecastService()
 weather_aqi_service = WeatherAQIService()
 cache = AsyncRedisCache()
 
-
-async def get_weather(city: str) -> AgentResponse:
+async def get_mcp_weather(city: str) -> AgentResponse:
     """
     Get current weather information for a city.
 
@@ -42,8 +41,7 @@ async def get_weather(city: str) -> AgentResponse:
 
     return await weather_service.get_current_weather(city)
 
-
-async def get_weather_forecast(
+async def get_mcp_weather_forecast(
     city: str,
     days: int = 3,
 ) -> AgentResponse:
@@ -73,8 +71,7 @@ async def get_weather_forecast(
    
     return await weather_forecast_service.get_weather_forecast(city, days)
 
-
-async def get_weather_aqi(city: str) -> AgentResponse:
+async def get_mcp_weather_aqi(city: str) -> AgentResponse:
     """
     Get the current air quality index and pollutant readings for a city.
 
@@ -92,9 +89,7 @@ async def get_weather_aqi(city: str) -> AgentResponse:
 
     return await weather_aqi_service.get_weather_aqi(city)
 
-
-
-async def search_faq(query: str) -> str:
+async def get_mcp_faq(query: str) -> str:
     """
     Searches the Weather FAQ knowledge base using RAG and
     returns a concise answer based only on retrieved FAQ content.

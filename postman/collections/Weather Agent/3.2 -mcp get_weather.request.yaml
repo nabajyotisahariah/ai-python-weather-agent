@@ -19,7 +19,7 @@ body:
 
     \    \"params\": {\r
 
-    \      \"name\": \"get_weather\",\r
+    \      \"name\": \"get_mcp_weather\",\r
 
     \      \"arguments\": {\r
 
@@ -30,4 +30,4 @@ body:
     \    }\r
 
     \  }"
-order: 10000
+order: 11000
