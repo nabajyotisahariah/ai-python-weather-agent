@@ -106,11 +106,74 @@ def _extract_days(query: str) -> int:
     return max(1, min(days, 7))
 
 
-def _format_mcp_result(result: Any) -> str:
+def _format_current_weather(data: dict[str, Any]) -> str:
+    city = data.get("city", "the requested city")
+    parts = [
+        f"Current weather in {city}",
+        f"temperature {data.get('temperature', 'N/A')} C",
+        f"feels like {data.get('feels_like', 'N/A')} C",
+        f"humidity {data.get('humidity', 'N/A')}%",
+        f"condition {data.get('description', 'N/A')}",
+        f"wind speed {data.get('wind_speed', 'N/A')} km/h",
+    ]
+    return ", ".join(parts)
+
+
+def _format_aqi(data: dict[str, Any]) -> str:
+    city = data.get("city", "the requested city")
+    parts = [
+        f"AQI in {city}",
+        f"AQI {data.get('aqi', 'N/A')}",
+        f"dominant pollutant {data.get('dominant_pollutant', 'N/A')}",
+    ]
+    observed_at = data.get("observed_at")
+    if observed_at:
+        parts.append(f"observed at {observed_at}")
+    return ", ".join(parts)
+
+
+def _format_forecast(data: list[Any], city: str | None) -> str:
+    location = city or "the requested city"
+    days = []
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        days.append(
+            "{}: max {} C, min {} C, condition {}, chance of rain {}%".format(
+                item.get("date", "N/A"),
+                item.get("max_temp_c", "N/A"),
+                item.get("min_temp_c", "N/A"),
+                item.get("condition", "N/A"),
+                item.get("chance_of_rain", "N/A"),
+            )
+        )
+    return f"Weather forecast for {location}: " + "; ".join(days)
+
+
+def _format_mcp_result(result: Any, city: str | None = None) -> str:
     if isinstance(result, str):
-        return result
-    if isinstance(result, dict) and isinstance(result.get("message"), str):
-        return result["message"]
+        try:
+            parsed = json.loads(result)
+        except json.JSONDecodeError:
+            return result
+        return _format_mcp_result(parsed, city)
+    if isinstance(result, dict):
+        message = result.get("message")
+        if isinstance(message, str):
+            return message
+
+        data = result.get("data")
+        if isinstance(data, dict):
+            if "temperature" in data:
+                return _format_current_weather(data)
+            if "aqi" in data:
+                return _format_aqi(data)
+            return ", ".join(
+                f"{key}: {value}" for key, value in data.items()
+            )
+        if isinstance(data, list):
+            return _format_forecast(data, city)
+
     return json.dumps(result, ensure_ascii=False)
 
 
@@ -121,6 +184,7 @@ class MCPWeatherRouter:
         resolved_city: str | None,
     ) -> str:
         city = _extract_city(query, resolved_city)
+        print(f"MCPWeatherRouter Extracted city: {city}")
 
         if _FAQ_PATTERN.search(query):
             tool_name = "get_mcp_faq"
@@ -138,9 +202,13 @@ class MCPWeatherRouter:
         if tool_name != "get_mcp_faq" and not city:
             raise ValueError("City is required")
 
+        print(f"MCPWeatherRouter tool_name: {tool_name}, arguments: {arguments}")
+        
         result = await asyncio.to_thread(
             mcp_weather_service.call_tool,
             tool_name,
             arguments,
         )
-        return _format_mcp_result(result)
+       
+        print(f"MCPWeatherRouter formatted result: {_format_mcp_result(result, city)}")
+        return _format_mcp_result(result, city)

@@ -107,3 +107,71 @@ def test_mcp_router_uses_mcp_tool_names(monkeypatch) -> None:
         ]
 
     asyncio.run(run_test())
+
+
+def test_mcp_router_formats_structured_current_weather(monkeypatch) -> None:
+    async def run_test() -> None:
+        router = MCPWeatherRouter()
+
+        monkeypatch.setattr(
+            "app.services.mcp_weather_router.mcp_weather_service.call_tool",
+            lambda name, arguments: {
+                "status": "success",
+                "message": None,
+                "data": {
+                    "city": "Noida",
+                    "temperature": 14.0,
+                    "feels_like": 10.0,
+                    "humidity": 49.0,
+                    "description": "Smoky haze",
+                    "wind_speed": 10.0,
+                },
+                "isCached": False,
+            },
+        )
+
+        response = await router.route(
+            "What is the temperature for Noida?",
+            None,
+        )
+
+        assert response == (
+            "Current weather in Noida, temperature 14.0 C, "
+            "feels like 10.0 C, humidity 49.0%, condition Smoky haze, "
+            "wind speed 10.0 km/h"
+        )
+        assert '\\"' not in response
+
+    asyncio.run(run_test())
+
+
+def test_mcp_router_parses_json_text_current_weather(monkeypatch) -> None:
+    async def run_test() -> None:
+        router = MCPWeatherRouter()
+        json_text = (
+            '{"status": "success", "message": null, "data": '
+            '{"city": "Noida", "temperature": 14.0, '
+            '"feels_like": 10.0, "humidity": 49.0, '
+            '"description": "Smoky haze", "wind_speed": 10.0, '
+            '"unavailable_fields": []}, "isCached": false, '
+            '"cacheKey": null, "isSemanticCached": false}'
+        )
+
+        monkeypatch.setattr(
+            "app.services.mcp_weather_router.mcp_weather_service.call_tool",
+            lambda name, arguments: json_text,
+        )
+
+        response = await router.route(
+            "What is the temperature for Noida?",
+            None,
+        )
+
+        assert response == (
+            "Current weather in Noida, temperature 14.0 C, "
+            "feels like 10.0 C, humidity 49.0%, condition Smoky haze, "
+            "wind speed 10.0 km/h"
+        )
+        assert '\\"' not in response
+
+    asyncio.run(run_test())
