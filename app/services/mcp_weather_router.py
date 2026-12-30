@@ -1,9 +1,18 @@
 import asyncio
 import json
+import logging
 import re
 from typing import Any
 
-from app.services.mcp_weather_service import mcp_weather_service
+import httpx
+
+from app.services.mcp_weather_service import (
+    MCPWeatherServiceError,
+    mcp_weather_service,
+)
+
+
+logger = logging.getLogger(__name__)
 
 
 _LOCATION_PATTERN = re.compile(
@@ -281,16 +290,34 @@ class MCPWeatherRouter:
             calls.append(
                 ("get_mcp_faq", {"query": self._faq_query(query)})
             )
-        print(f"Prepared calls: {calls}")
+        print(f"\nPrepared calls: {calls}")
 
         responses = []
+        successful_tools = []
         for tool_name, arguments in calls:
-            result = await asyncio.to_thread(
-                mcp_weather_service.call_tool,
-                tool_name,
-                arguments,
+            try:
+                result = await asyncio.to_thread(
+                    mcp_weather_service.call_tool,
+                    tool_name,
+                    arguments,
+                )
+                print(f"Result from {tool_name}: {result}")
+                responses.append(_format_mcp_result(result, city))
+                successful_tools.append(tool_name)
+            except (
+                MCPWeatherServiceError,
+                httpx.HTTPError,
+                json.JSONDecodeError,
+            ) as exc:
+                logger.warning(
+                    "Skipping failed MCP tool %s: %s",
+                    tool_name,
+                    exc,
+                )
+
+        if not successful_tools:
+            raise MCPWeatherServiceError(
+                "All requested MCP weather tools failed"
             )
-            print(f"Result from {tool_name}: {result}")
-            responses.append(_format_mcp_result(result, city))
 
         return "\n\n".join(responses)

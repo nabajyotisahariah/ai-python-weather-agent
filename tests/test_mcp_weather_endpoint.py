@@ -2,7 +2,10 @@ import asyncio
 import json
 from unittest.mock import AsyncMock
 
-from app.services.mcp_weather_service import MCPWeatherService
+from app.services.mcp_weather_service import (
+    MCPWeatherService,
+    MCPWeatherServiceError,
+)
 from app.services.mcp_weather_router import MCPWeatherRouter
 from app.services.weather_agent_service import WeatherAgentService
 
@@ -139,6 +142,41 @@ def test_mcp_router_calls_multiple_tools(monkeypatch) -> None:
         assert response == (
             "get_mcp_weather\n\nget_mcp_weather_aqi\n\n"
             "get_mcp_weather_forecast\n\nget_mcp_faq"
+        )
+
+    asyncio.run(run_test())
+
+
+def test_mcp_router_skips_failed_tool_and_continues(monkeypatch) -> None:
+    async def run_test() -> None:
+        router = MCPWeatherRouter()
+        calls = []
+
+        def fake_call_tool(name, arguments):
+            calls.append((name, arguments))
+            if name == "get_mcp_weather_aqi":
+                raise MCPWeatherServiceError(
+                    "WAQI provider did not return air-quality data"
+                )
+            return {"message": name}
+
+        monkeypatch.setattr(
+            "app.services.mcp_weather_router.mcp_weather_service.call_tool",
+            fake_call_tool,
+        )
+
+        response = await router.route(
+            "What is the current weather, AQI, and forecast in Goa?",
+            None,
+        )
+
+        assert [call[0] for call in calls] == [
+            "get_mcp_weather",
+            "get_mcp_weather_aqi",
+            "get_mcp_weather_forecast",
+        ]
+        assert response == (
+            "get_mcp_weather\n\nget_mcp_weather_forecast"
         )
 
     asyncio.run(run_test())
