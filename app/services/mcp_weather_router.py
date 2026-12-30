@@ -21,7 +21,7 @@ _CITY_AFTER_CITY_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _FORECAST_PATTERN = re.compile(
-    r"\b(?:forecast|tomorrow|tonight|coming days|this week|next week|"
+    r"\b(?:forecast|tomorrow|tonight|coming days|upcoming days|this week|next week|"
     r"next\s+\d+\s*(?:days?|weeks?)|will\s+(?:it|there))\b",
     re.IGNORECASE,
 )
@@ -31,7 +31,30 @@ _AQI_PATTERN = re.compile(
 )
 _FAQ_PATTERN = re.compile(
     r"\b(?:faq|frequently asked|what can you do|how does this app|"
-    r"how do i use|weather service)\b",
+    r"how do i use|weather service|is this api free|api free|"
+    r"api pricing|api cost|pricing|subscription)\b",
+    re.IGNORECASE,
+)
+_CURRENT_PATTERN = re.compile(
+    r"\b(?:weather|temperature|temperatures|rain(?:y|ing|fall)?|umbrella|"
+    r"jacket|wind(?:y|s)?|sunny|hot|cold|snow(?:y|ing)?|storm(?:y|s)?|"
+    r"cloud(?:y|s)?)\b",
+    re.IGNORECASE,
+)
+_EXPLICIT_CURRENT_PATTERN = re.compile(
+    r"\b(?:current(?:ly)?|now|today)\b",
+    re.IGNORECASE,
+)
+_WEATHER_FORECAST_PHRASE_PATTERN = re.compile(
+    r"\bweather\s+forecast\b",
+    re.IGNORECASE,
+)
+_WEATHER_AND_FORECAST_PATTERN = re.compile(
+    r"\bweather\s+(?:&|and)\s+forecast\b",
+    re.IGNORECASE,
+)
+_WEATHER_FAQ_PATTERN = re.compile(
+    r"\b(?:weather\s+faq|faq\s+weather)\b",
     re.IGNORECASE,
 )
 _DAYS_PATTERN = re.compile(
@@ -178,37 +201,96 @@ def _format_mcp_result(result: Any, city: str | None = None) -> str:
 
 
 class MCPWeatherRouter:
+    @staticmethod
+    def has_multiple_intents(query: str) -> bool:
+        return len(MCPWeatherRouter.detect_intents(query)) > 1
+
+    @staticmethod
+    def detect_intents(query: str) -> set[str]:
+        intents: set[str] = set()
+        has_forecast = _FORECAST_PATTERN.search(query) is not None
+        has_explicit_current = _EXPLICIT_CURRENT_PATTERN.search(query) is not None
+        has_current = _CURRENT_PATTERN.search(query) is not None
+
+        if has_current:
+            if (
+                _WEATHER_FAQ_PATTERN.search(query)
+                and not has_explicit_current
+                and not re.search(
+                    r"\b(?:temperature|rain|umbrella|jacket|wind|sunny|hot|cold)\b",
+                    query,
+                    re.IGNORECASE,
+                )
+            ):
+                has_current = False
+            if (
+                has_forecast
+                and not has_explicit_current
+                and _WEATHER_FORECAST_PHRASE_PATTERN.search(query)
+                and not _WEATHER_AND_FORECAST_PATTERN.search(query)
+            ):
+                has_current = False
+            if has_current:
+                intents.add("current_weather")
+
+        if _AQI_PATTERN.search(query):
+            intents.add("air_quality")
+        if has_forecast:
+            intents.add("forecast")
+        if _FAQ_PATTERN.search(query):
+            intents.add("faq")
+
+        if not intents:
+            intents.add("current_weather")
+        return intents
+
+    @staticmethod
+    def _faq_query(query: str) -> str:
+        for segment in re.split(r"\?|(?<=\.)\s+", query):
+            if _FAQ_PATTERN.search(segment):
+                return segment.strip()
+        return query
+
     async def route(
         self,
         query: str,
         resolved_city: str | None,
     ) -> str:
         city = _extract_city(query, resolved_city)
-        print(f"MCPWeatherRouter Extracted city: {city}")
+        intents = self.detect_intents(query)
+        weather_intents = intents - {"faq"}
 
-        if _FAQ_PATTERN.search(query):
-            tool_name = "get_mcp_faq"
-            arguments = {"query": query}
-        elif _AQI_PATTERN.search(query):
-            tool_name = "get_mcp_weather_aqi"
-            arguments = {"city": city}
-        elif _FORECAST_PATTERN.search(query):
-            tool_name = "get_mcp_weather_forecast"
-            arguments = {"city": city, "days": _extract_days(query)}
-        else:
-            tool_name = "get_mcp_weather"
-            arguments = {"city": city}
+        print(f"Detected intents: {intents}, resolved city: {resolved_city}, weather_intents: {weather_intents}, extracted city: {city}")   
 
-        if tool_name != "get_mcp_faq" and not city:
+        if weather_intents and not city:
             raise ValueError("City is required")
 
-        print(f"MCPWeatherRouter tool_name: {tool_name}, arguments: {arguments}")
-        
-        result = await asyncio.to_thread(
-            mcp_weather_service.call_tool,
-            tool_name,
-            arguments,
-        )
-       
-        print(f"MCPWeatherRouter formatted result: {_format_mcp_result(result, city)}")
-        return _format_mcp_result(result, city)
+        calls: list[tuple[str, dict[str, Any]]] = []
+        if "current_weather" in intents:
+            calls.append(("get_mcp_weather", {"city": city}))
+        if "air_quality" in intents:
+            calls.append(("get_mcp_weather_aqi", {"city": city}))
+        if "forecast" in intents:
+            calls.append(
+                (
+                    "get_mcp_weather_forecast",
+                    {"city": city, "days": _extract_days(query)},
+                )
+            )
+        if "faq" in intents:
+            calls.append(
+                ("get_mcp_faq", {"query": self._faq_query(query)})
+            )
+        print(f"Prepared calls: {calls}")
+
+        responses = []
+        for tool_name, arguments in calls:
+            result = await asyncio.to_thread(
+                mcp_weather_service.call_tool,
+                tool_name,
+                arguments,
+            )
+            print(f"Result from {tool_name}: {result}")
+            responses.append(_format_mcp_result(result, city))
+
+        return "\n\n".join(responses)

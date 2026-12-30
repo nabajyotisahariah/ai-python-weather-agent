@@ -399,7 +399,11 @@ class WeatherAgentService(WeatherAgentInterface):
                 cacheKey=None,
             )
 
-        cache_dimensions = _semantic_cache_dimensions(query)
+        cache_dimensions = (
+            None
+            if self.mcp_weather_router.has_multiple_intents(query)
+            else _semantic_cache_dimensions(query)
+        )
         intent = None
         scope = None
         location_matches = (

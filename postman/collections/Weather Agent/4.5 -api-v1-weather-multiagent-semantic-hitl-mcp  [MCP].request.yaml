@@ -15,9 +15,9 @@ body:
 
     \    /*\"query\": \"Is this API free?\",*/\r
 
-    \    /*\"query\": \"What is the current weather in Delhi, and what is the forecast for the upcoming days?\",*/\r
+    \    \"query\": \"What is the current weather in Delhi, and what is the forecast for the upcoming days?\",\r
 
-    \    \"query\": \"What is the current weather & AQI of Delhi, and what is the forecast for the upcoming days?\",\r
+    \    /*\"query\": \"What is the current weather & AQI of goa, and what is the forecast for the upcoming days?\",*/\r
 
     \    \r
 
@@ -35,7 +35,7 @@ body:
 
     \    \r
 
-    \    \"session_id\": \"weather-session-23\"\r
+    \    \"session_id\": \"weather-session-24\"\r
 
     }"
 order: 3000

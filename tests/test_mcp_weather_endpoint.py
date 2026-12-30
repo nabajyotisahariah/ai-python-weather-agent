@@ -109,6 +109,41 @@ def test_mcp_router_uses_mcp_tool_names(monkeypatch) -> None:
     asyncio.run(run_test())
 
 
+def test_mcp_router_calls_multiple_tools(monkeypatch) -> None:
+    async def run_test() -> None:
+        router = MCPWeatherRouter()
+        calls = []
+
+        def fake_call_tool(name, arguments):
+            calls.append((name, arguments))
+            return {"message": name}
+
+        monkeypatch.setattr(
+            "app.services.mcp_weather_router.mcp_weather_service.call_tool",
+            fake_call_tool,
+        )
+
+        response = await router.route(
+            "What is the current weather & AQI of Delhi, "
+            "and what is the forecast for the upcoming days? "
+            "Is this API free?",
+            None,
+        )
+
+        assert [call[0] for call in calls] == [
+            "get_mcp_weather",
+            "get_mcp_weather_aqi",
+            "get_mcp_weather_forecast",
+            "get_mcp_faq",
+        ]
+        assert response == (
+            "get_mcp_weather\n\nget_mcp_weather_aqi\n\n"
+            "get_mcp_weather_forecast\n\nget_mcp_faq"
+        )
+
+    asyncio.run(run_test())
+
+
 def test_mcp_router_formats_structured_current_weather(monkeypatch) -> None:
     async def run_test() -> None:
         router = MCPWeatherRouter()
