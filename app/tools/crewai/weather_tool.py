@@ -1,7 +1,30 @@
-import requests
+import asyncio
+
 from crewai.tools import tool
-from app.config import settings
+
 from app.guardrails.tool_guardrails import validate_tool_call
+from app.services.weather_service import WeatherService
+
+
+weather_service = WeatherService()
+
+
+def _format_weather_response(response: object) -> str:
+    if not isinstance(response, dict):
+        raise RuntimeError("Weather service returned invalid data")
+
+    data = response.get("data")
+    if not isinstance(data, dict):
+        raise RuntimeError("Weather service returned invalid data")
+
+    return (
+        f"City: {data['city']}\n"
+        f"Temperature: {data['temperature']}°C\n"
+        f"Feels Like: {data['feels_like']}°C\n"
+        f"Humidity: {data['humidity']}%\n"
+        f"Weather: {data['description']}\n"
+        f"Wind Speed: {data['wind_speed']} km/h"
+    )
 
 
 @tool("get_weather")
@@ -11,20 +34,5 @@ def get_weather(city: str) -> str:
     """
 
     validate_tool_call("get_weather", {"city": city})
-    url = f"{settings.weather_api_url}/{city}?format=j1"
-
-    response = requests.get(url, timeout=settings.weather_timeout_seconds)
-    response.raise_for_status()
-
-    data = response.json()
-
-    current = data["current_condition"][0]
-
-    return f"""
-    City: {city}
-    Temperature: {current['temp_C']}°C
-    Feels Like: {current['FeelsLikeC']}°C
-    Humidity: {current['humidity']}%
-    Weather: {current['weatherDesc'][0]['value']}
-    Wind Speed: {current['windspeedKmph']} km/h
-    """
+    response = asyncio.run(weather_service.get_current_weather(city))
+    return _format_weather_response(response)

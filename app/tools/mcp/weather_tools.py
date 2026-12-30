@@ -8,6 +8,7 @@ from langchain_community.vectorstores import FAISS
 
 from app.services.weather_service import WeatherService
 from app.services.weather_forecast_service import WeatherForecastService
+from app.services.weather_aqi_service import WeatherAQIService
 from app.config import settings
 from app.guardrails.input_guardrails import validate_query
 from app.guardrails.tool_guardrails import validate_tool_call
@@ -18,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 weather_service = WeatherService()
 weather_forecast_service = WeatherForecastService()
+weather_aqi_service = WeatherAQIService()
 cache = AsyncRedisCache()
 
 
@@ -70,6 +72,26 @@ async def get_weather_forecast(
 
    
     return await weather_forecast_service.get_weather_forecast(city, days)
+
+
+async def get_weather_aqi(city: str) -> AgentResponse:
+    """
+    Get the current air quality index and pollutant readings for a city.
+
+    Args:
+        city: City name such as London, Delhi, New York or Tokyo.
+
+    Returns:
+        Current air quality information.
+    """
+    validate_tool_call("get_weather_aqi", {"city": city})
+    city = city.strip()
+
+    if not city:
+        raise ValueError("City is required")
+
+    return await weather_aqi_service.get_weather_aqi(city)
+
 
 
 async def search_faq(query: str) -> str:

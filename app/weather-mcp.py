@@ -8,6 +8,7 @@ from app.config import settings
 from app.tools.mcp.weather_tools import (
     get_weather,
     get_weather_forecast,
+    get_weather_aqi,
     search_faq,
 )
 
@@ -29,6 +30,7 @@ mcp = FastMCP(
 
     Use get_weather for current weather conditions.
     Use get_weather_forecast for forecast information.
+    Use get_weather_aqi for current air quality information.
     Use search_faq for querying the Weather FAQ knowledge base.
     """,
 )
@@ -41,6 +43,7 @@ logging.info("MCP Tools initialize")
 
 mcp.tool()(get_weather)
 mcp.tool()(get_weather_forecast)
+mcp.tool()(get_weather_aqi)
 mcp.tool()(search_faq)
 
 # ---------------------------------------------------------

@@ -6,7 +6,6 @@ from urllib.parse import quote
 import httpx
 #from dotenv import load_dotenv
 
-from app.agents.crewai import build_weather_forecast_crew
 from app.services.interface.weather_forecast_interface import WeatherForecastInterface
 from app.config import settings
 from app.schema.weather import AgentResponse
@@ -148,6 +147,8 @@ class WeatherForecastService(WeatherForecastInterface):
 
     async def get_weather_forecast_crewai(self, city: str) -> AgentResponse:
         """Run the CrewAI weather forecast agent without blocking the API event loop."""
+        from app.agents.crewai import build_weather_forecast_crew
+
         city = validate_query(city)
         cached_report = await self._get_cached_report("crewai-forecast", city)
         if cached_report:

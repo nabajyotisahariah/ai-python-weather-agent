@@ -6,7 +6,6 @@ from urllib.parse import quote
 import httpx
 #from dotenv import load_dotenv
 
-from app.agents.crewai import build_weather_crew
 from app.agents.langgraph import run_weather_agent as run_langgraph_weather_agent
 from app.agents.autogen import run_weather_agent as run_autogen_weather_agent
 #from app.agents.google_adk import run_weather_agent as run_google_adk_weather_agent
@@ -119,6 +118,8 @@ class WeatherService(WeatherServiceInterface):
 
     async def get_crewai_weather_report(self, city: str) -> AgentResponse:
         """Run the CrewAI weather agent without blocking the API event loop."""
+        from app.agents.crewai import build_weather_crew
+
         city = validate_query(city)
         cached_report = await self._get_cached_report("crewai", city)
         if cached_report:

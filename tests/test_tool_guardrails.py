@@ -9,7 +9,7 @@ from app.tools.mcp import weather_tools
 
 @pytest.mark.parametrize(
     "tool_name",
-    ["get_weather", "get_weather_forecast", "search_faq"],
+    ["get_weather", "get_weather_forecast", "get_weather_aqi", "search_faq"],
 )
 def test_validate_tool_call_allows_permitted_tools(tool_name: str) -> None:
     assert tool_name in ALLOWED_TOOLS
