@@ -7,7 +7,7 @@ body:
   type: json
   content: "{\r
 
-    \    /*\"query\": \"What is the temparature for Noida?\",*/\r
+    \    \"query\": \"What is the temparature for Noida?\",\r
 
     \    /*\"query\": \"What is the AQI for Noida?\",*/\r
 
@@ -19,7 +19,7 @@ body:
 
     \    /*\"query\": \"What is the current weather & AQI of Delhi, and what is the forecast for the upcoming days?\",*/\r
 
-    \    \"query\": \"What is the current weather & AQI of Delhi, and what is the forecast? Is this API  free?\",\r
+    \    /*\"query\": \"What is the current weather & AQI of Delhi, and what is the forecast? Is this API  free?\",*/\r
 
     \    \"session_id\": \"weather-session-123\"\r
 
