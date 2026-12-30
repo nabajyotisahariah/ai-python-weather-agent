@@ -9,6 +9,7 @@ from app.schema.weather import AgentResponse, Status
 from app.services.interface.weather_agent_interface import WeatherAgentInterface
 from app.cache.redis_cache import AsyncRedisCache
 from app.cache.semantic_cache import SemanticCache
+from app.services.mcp_weather_router import MCPWeatherRouter
 from app.guardrails.hitl_guardrails import detect_consequential_action, needs_location_clarification
 
 AgentProvider = Literal["crewai", "langgraph"]
@@ -99,6 +100,7 @@ class WeatherAgentService(WeatherAgentInterface):
         self.logger = logging.getLogger(__name__)
         self.crewai_orchestrator = CrewAIOrchestrator()
         self.langgraph_orchestrator = LangGraphOrchestrator()
+        self.mcp_weather_router = MCPWeatherRouter()
         self._semantic_cache_initialized = False
 
     async def _initialize_semantic_cache(self) -> None:
@@ -438,12 +440,9 @@ class WeatherAgentService(WeatherAgentInterface):
                     isSemanticCached=True,
                 )
 
-        response, cache_key, is_cached = (
-            await self.crewai_orchestrator.run_weather_orchestrator_hitl_mcp(
-                query,
-                session_id=session_id,
-                user_id=user_id,
-            )
+        response = await self.mcp_weather_router.route(
+            query,
+            resolved_city=resolved_city,
         )
 
         cache_city = resolved_city
@@ -460,15 +459,22 @@ class WeatherAgentService(WeatherAgentInterface):
                 await self._initialize_semantic_cache()
                 await self.semantic_cache.set_semantic_cache(
                     query,
-                    str(response),
+                    response,
                     intent=intent,
                     location=cache_city,
                     scope=scope,
                 )
 
+        await self.crewai_orchestrator.set_user_hitl(
+            query,
+            response,
+            session_id,
+            user_id,
+        )
+
         return AgentResponse(
             status=Status.SUCCESS,
-            message=str(response),
+            message=response,
             data=(
                 "intent: {}, location: {}, scope: {}".format(
                     intent,

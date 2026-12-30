@@ -3,6 +3,7 @@ import json
 from unittest.mock import AsyncMock
 
 from app.services.mcp_weather_service import MCPWeatherService
+from app.services.mcp_weather_router import MCPWeatherRouter
 from app.services.weather_agent_service import WeatherAgentService
 
 
@@ -43,7 +44,7 @@ def test_mcp_weather_service_parses_structured_tool_result(
     }
 
 
-def test_semantic_hitl_mcp_uses_mcp_orchestrator(monkeypatch) -> None:
+def test_semantic_hitl_mcp_uses_direct_mcp_router(monkeypatch) -> None:
     async def run_test() -> None:
         service = WeatherAgentService()
         monkeypatch.setattr(
@@ -52,11 +53,9 @@ def test_semantic_hitl_mcp_uses_mcp_orchestrator(monkeypatch) -> None:
             AsyncMock(side_effect=[None, "Delhi"]),
         )
         monkeypatch.setattr(
-            service.crewai_orchestrator,
-            "run_weather_orchestrator_hitl_mcp",
-            AsyncMock(
-                return_value=("Delhi is 25 C", "mcp-cache-key", False)
-            ),
+            service.mcp_weather_router,
+            "route",
+            AsyncMock(return_value="Delhi is 25 C"),
         )
         monkeypatch.setattr(
             service.crewai_orchestrator,
@@ -76,6 +75,35 @@ def test_semantic_hitl_mcp_uses_mcp_orchestrator(monkeypatch) -> None:
         )
 
         assert response.message == "Delhi is 25 C"
-        service.crewai_orchestrator.run_weather_orchestrator_hitl_mcp.assert_awaited_once()
+        service.mcp_weather_router.route.assert_awaited_once()
+
+    asyncio.run(run_test())
+
+
+def test_mcp_router_uses_mcp_tool_names(monkeypatch) -> None:
+    async def run_test() -> None:
+        router = MCPWeatherRouter()
+        calls = []
+
+        def fake_call_tool(name, arguments):
+            calls.append((name, arguments))
+            return {"message": "ok"}
+
+        monkeypatch.setattr(
+            "app.services.mcp_weather_router.mcp_weather_service.call_tool",
+            fake_call_tool,
+        )
+
+        assert await router.route("What is the weather in Delhi?", None) == "ok"
+        assert await router.route("Forecast for Delhi for 5 days?", None) == "ok"
+        assert await router.route("AQI in Delhi?", None) == "ok"
+        assert await router.route("What is the weather FAQ?", None) == "ok"
+
+        assert [call[0] for call in calls] == [
+            "get_mcp_weather",
+            "get_mcp_weather_forecast",
+            "get_mcp_weather_aqi",
+            "get_mcp_faq",
+        ]
 
     asyncio.run(run_test())

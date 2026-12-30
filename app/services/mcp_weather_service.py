@@ -1,5 +1,6 @@
 import json
 import logging
+from threading import RLock
 from typing import Any
 
 import httpx
@@ -21,6 +22,7 @@ class MCPWeatherService:
         self.timeout = settings.weather_timeout_seconds
         self._request_id = 0
         self._session_id: str | None = None
+        self._lock = RLock()
 
     def _headers(self) -> dict[str, str]:
         headers = {
@@ -67,41 +69,43 @@ class MCPWeatherService:
         return result
 
     def initialize(self) -> None:
-        with httpx.Client(timeout=self.timeout) as client:
-            self._post(
-                client,
-                {
-                    "jsonrpc": "2.0",
-                    "id": self._next_request_id(),
-                    "method": "initialize",
-                    "params": {
-                        "protocolVersion": "2025-06-18",
-                        "capabilities": {},
-                        "clientInfo": {
-                            "name": "weather-agent-api",
-                            "version": "1.0.0",
+        with self._lock:
+            with httpx.Client(timeout=self.timeout) as client:
+                self._post(
+                    client,
+                    {
+                        "jsonrpc": "2.0",
+                        "id": self._next_request_id(),
+                        "method": "initialize",
+                        "params": {
+                            "protocolVersion": "2025-06-18",
+                            "capabilities": {},
+                            "clientInfo": {
+                                "name": "weather-agent-api",
+                                "version": "1.0.0",
+                            },
                         },
                     },
-                },
-            )
+                )
 
     def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
-        with httpx.Client(timeout=self.timeout) as client:
-            if self._request_id == 0:
-                self.initialize()
+        with self._lock:
+            with httpx.Client(timeout=self.timeout) as client:
+                if self._request_id == 0:
+                    self.initialize()
 
-            response = self._post(
-                client,
-                {
-                    "jsonrpc": "2.0",
-                    "id": self._next_request_id(),
-                    "method": "tools/call",
-                    "params": {
-                        "name": name,
-                        "arguments": arguments,
+                response = self._post(
+                    client,
+                    {
+                        "jsonrpc": "2.0",
+                        "id": self._next_request_id(),
+                        "method": "tools/call",
+                        "params": {
+                            "name": name,
+                            "arguments": arguments,
+                        },
                     },
-                },
-            )
+                )
 
         result = response.get("result", {})
         if result.get("isError"):
