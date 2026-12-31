@@ -3,7 +3,7 @@ import logging
 from app.services.weather_service import WeatherService
 from app.services.weather_forecast_service import WeatherForecastService
 from app.services.weather_aqi_service import WeatherAQIService
-from app.services.mcp_faq_service import mcp_faq_service
+from app.services.weather_faq_service import WeatherFAQService
 from app.guardrails.input_guardrails import validate_query
 from app.guardrails.tool_guardrails import validate_tool_call
 from app.schema.weather import AgentResponse
@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 weather_service = WeatherService()
 weather_forecast_service = WeatherForecastService()
 weather_aqi_service = WeatherAQIService()
+weather_faq_service = WeatherFAQService()
 
 async def get_mcp_weather(city: str) -> AgentResponse:
     """
@@ -104,4 +105,4 @@ async def get_mcp_faq(query: str) -> str:
 
     validate_tool_call("search_faq", {"query": query})
     query = validate_query(query)
-    return await mcp_faq_service.get_mcp_faq(query)
+    return await weather_faq_service.get_weather_faq(query)

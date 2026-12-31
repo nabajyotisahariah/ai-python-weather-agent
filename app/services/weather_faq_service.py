@@ -12,7 +12,7 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 
-class MCPFAQService:
+class WeatherFAQService:
     def __init__(self, cache: AsyncRedisCache | None = None) -> None:
         self.cache = cache or AsyncRedisCache()
 
@@ -101,4 +101,4 @@ class MCPFAQService:
             return f"Error searching FAQ knowledge base: {exc}"
 
 
-mcp_faq_service = MCPFAQService()
+weather_faq_service = WeatherFAQService()

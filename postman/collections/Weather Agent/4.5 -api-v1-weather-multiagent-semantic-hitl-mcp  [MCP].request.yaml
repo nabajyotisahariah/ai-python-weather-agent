@@ -7,13 +7,13 @@ body:
   type: json
   content: "{\r
 
-    \    /*\"query\": \"What is the temparature for Noida?\",*/\r
+    \    \"query\": \"What is the temparature for Noida?\",\r
 
     \    /*\"query\": \"What is the AQI for Noida?\",*/\r
 
     \    /*\"query\": \"What is the weather forecast for Noida1?\",*/\r
 
-    \    \"query\": \"Is this API free?\",\r
+    \    /*\"query\": \"Is this API free?\",*/\r
 
     \    /*\"query\": \"What is the current weather in Noida, and what is the forecast for the upcoming days?\",*/\r
 
