@@ -269,7 +269,7 @@ class MCPWeatherRouter:
         intents = self.detect_intents(query)
         weather_intents = intents - {"faq"}
 
-        print(f"Detected intents: {intents}, resolved city: {resolved_city}, weather_intents: {weather_intents}, extracted city: {city}")   
+        logger.info(f"Detected intents: {intents}, resolved city: {resolved_city}, weather_intents: {weather_intents}, extracted city: {city}")   
 
         if weather_intents and not city:
             raise ValueError("City is required")
@@ -290,7 +290,7 @@ class MCPWeatherRouter:
             calls.append(
                 ("get_mcp_faq", {"query": self._faq_query(query)})
             )
-        print(f"\nPrepared calls: {calls}")
+        logger.info(f"Prepared calls: {calls}")
 
         responses = []
         successful_tools = []
@@ -301,7 +301,7 @@ class MCPWeatherRouter:
                     tool_name,
                     arguments,
                 )
-                print(f"Result from {tool_name}: {result}")
+                logger.info(f"Result from {tool_name}: {result}")
                 responses.append(_format_mcp_result(result, city))
                 successful_tools.append(tool_name)
             except (

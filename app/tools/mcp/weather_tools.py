@@ -33,6 +33,8 @@ async def get_mcp_weather(city: str) -> AgentResponse:
         Current weather information.
     """
 
+    logger.info(f"get_mcp_weather called with city={city}")
+
     validate_tool_call("get_weather", {"city": city})
     city = city.strip()
 
@@ -55,6 +57,8 @@ async def get_mcp_weather_forecast(
     Returns:
         Weather forecast information.
     """
+
+    logger.info(f"get_mcp_weather_forecast called with city={city}, days={days}")
 
     validate_tool_call(
         "get_weather_forecast",
@@ -81,6 +85,9 @@ async def get_mcp_weather_aqi(city: str) -> AgentResponse:
     Returns:
         Current air quality information.
     """
+
+    logger.info(f"get_mcp_weather_aqi called with city={city}")
+
     validate_tool_call("get_weather_aqi", {"city": city})
     city = city.strip()
 
@@ -100,6 +107,9 @@ async def get_mcp_faq(query: str) -> str:
     Returns:
         A concise answer based on the FAQ content.
     """
+
+    logger.info(f"get_mcp_faq called with query={query}")
+
     validate_tool_call("search_faq", {"query": query})
     query = validate_query(query)
     logger.info(f">>>> SEARCH FAQ CALLED WITH query={query}")

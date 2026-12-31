@@ -72,6 +72,8 @@ class WeatherService(WeatherServiceInterface):
         if not city:
             raise CityNotFoundError("City name is required")
 
+        logger.info(f"WeatherService.get_current_weather called with city={city}")
+
         with observe_operation("weather.current", input_data={"city": city}) as observation:
             cache_key = self._cache_key(city)
             cached_weather = await self.cache.get(cache_key)
@@ -121,6 +123,8 @@ class WeatherService(WeatherServiceInterface):
         from app.agents.crewai import build_weather_crew
 
         city = validate_query(city)
+        logger.info(f"WeatherService.get_crewai_weather_report called with city={city}")
+
         cached_report = await self._get_cached_report("crewai", city)
         if cached_report:
             return cached_report
@@ -148,7 +152,10 @@ class WeatherService(WeatherServiceInterface):
 
     async def get_langgraph_weather_report(self, city: str) -> AgentResponse:
         """Run the LangGraph weather agent without blocking the API event loop."""
+        
         city = validate_query(city)
+        logger.info(f"WeatherService.get_langgraph_weather_report called with city={city}")
+
         cached_report = await self._get_cached_report("langgraph", city)
         if cached_report:
             return cached_report
@@ -172,7 +179,10 @@ class WeatherService(WeatherServiceInterface):
 
     async def get_autogen_weather_report(self, city: str) -> AgentResponse:
         """Run the AutoGen weather agent without blocking the API event loop."""
+
         city = validate_query(city)
+        logger.info(f"WeatherService.get_autogen_weather_report called with city={city}")
+
         cached_report = await self._get_cached_report("autogen", city)
         if cached_report:
             return cached_report
