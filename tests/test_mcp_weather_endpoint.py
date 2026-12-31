@@ -6,7 +6,10 @@ from app.services.mcp_weather_service import (
     MCPWeatherService,
     MCPWeatherServiceError,
 )
-from app.services.mcp_weather_router import MCPWeatherRouter
+from app.services.mcp_weather_router import (
+    MCPWeatherRouter,
+    _format_mcp_result,
+)
 from app.services.weather_agent_service import WeatherAgentService
 
 
@@ -45,6 +48,16 @@ def test_mcp_weather_service_parses_structured_tool_result(
         "status": "success",
         "data": {"city": "Delhi"},
     }
+
+
+def test_format_mcp_result_unwraps_structured_result() -> None:
+    result = {
+        "result": "No relevant information found in the FAQ knowledge base."
+    }
+
+    assert _format_mcp_result(result) == (
+        "No relevant information found in the FAQ knowledge base."
+    )
 
 
 def test_semantic_hitl_mcp_uses_direct_mcp_router(monkeypatch) -> None:

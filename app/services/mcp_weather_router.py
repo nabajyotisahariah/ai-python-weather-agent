@@ -190,6 +190,9 @@ def _format_mcp_result(result: Any, city: str | None = None) -> str:
             return result
         return _format_mcp_result(parsed, city)
     if isinstance(result, dict):
+        if "result" in result:
+            return _format_mcp_result(result["result"], city)
+
         message = result.get("message")
         if isinstance(message, str):
             return message

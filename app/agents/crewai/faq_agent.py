@@ -1,5 +1,5 @@
 from crewai import Agent, Crew, Process, Task
-from app.tools.crewai.faq import search_faq, search_faq_v2
+from app.tools.crewai.weather_faq_tool import search_faq
 from app.guardrails.input_guardrails import validate_query
 
 def build_faq_crew(question: str) -> Crew:
