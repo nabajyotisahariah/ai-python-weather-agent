@@ -1,53 +1,38 @@
-from urllib.parse import quote
-
-import requests
 from crewai.tools import tool
 
-from app.config import settings
 from app.guardrails.input_guardrails import validate_query
 from app.guardrails.tool_guardrails import validate_tool_call
+from app.services.weather_aqi_service import (
+    WeatherAQIService,
+    WeatherAQIServiceError,
+)
+
+weather_aqi_service = WeatherAQIService()
 
 
-def fetch_air_quality(city: str) -> str:
+async def fetch_air_quality(city: str) -> str:
     city = validate_query(city)
     validate_tool_call("get_air_quality", {"city": city})
 
-    if not settings.waqi_api_token:
-        raise RuntimeError("WAQI_API_TOKEN is not configured")
-
-    url = f"{settings.waqi_api_url.rstrip('/')}/feed/{quote(city, safe='')}/"
-    #print(f"Fetching air quality data from WAQI API for city: {city} (URL: {url})")
-    try:
-        response = requests.get(
-            url,
-            params={"token": settings.waqi_api_token},
-            timeout=settings.weather_timeout_seconds,
-        )
-        response.raise_for_status()
-        result = response.json()
-       
-    except requests.RequestException:
-        raise RuntimeError("WAQI provider request failed") from None
-    except ValueError:
-        raise RuntimeError("WAQI provider returned invalid JSON") from None
-
-    if not isinstance(result, dict) or result.get("status") != "ok":
-        raise RuntimeError("WAQI provider did not return air-quality data")
-
+    result = await weather_aqi_service.get_weather_aqi(city)
     data = result.get("data")
-    if not isinstance(data, dict) or data.get("aqi") is None:
-        raise RuntimeError("WAQI provider response is missing the AQI value")
+    if not isinstance(data, dict):
+        raise WeatherAQIServiceError(
+            "AQI service response is missing the data object"
+        )
 
-    city_data = data.get("city")
-    city_name = city_data.get("name") if isinstance(city_data, dict) else city
-    report = [f"City: {city_name}", f"Air Quality Index (AQI): {data['aqi']}"]
+    city_name = data.get("city", city)
+    report = [
+        f"City: {city_name}",
+        f"Air Quality Index (AQI): {data['aqi']}",
+    ]
 
-    dominant_pollutant = data.get("dominentpol")
+    dominant_pollutant = data.get("dominant_pollutant")
     if dominant_pollutant:
         report.append(f"Dominant pollutant: {dominant_pollutant}")
 
-    iaqi = data.get("iaqi")
-    if isinstance(iaqi, dict):
+    pollutant_readings = data.get("pollutant_readings")
+    if isinstance(pollutant_readings, dict):
         pollutant_names = {
             "pm25": "PM2.5",
             "pm10": "PM10",
@@ -57,13 +42,13 @@ def fetch_air_quality(city: str) -> str:
             "co": "Carbon monoxide",
         }
         for key, label in pollutant_names.items():
-            measurement = iaqi.get(key)
-            if isinstance(measurement, dict) and measurement.get("v") is not None:
-                report.append(f"{label}: {measurement['v']}")
+            reading = pollutant_readings.get(key)
+            if reading is not None:
+                report.append(f"{label}: {reading}")
 
-    time_data = data.get("time")
-    if isinstance(time_data, dict) and time_data.get("s"):
-        report.append(f"Observed at: {time_data['s']}")
+    observed_at = data.get("observed_at")
+    if observed_at:
+        report.append(f"Observed at: {observed_at}")
 
     return "\n".join(report)
 

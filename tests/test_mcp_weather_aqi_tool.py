@@ -24,7 +24,7 @@ def test_get_weather_aqi_uses_weather_aqi_service(monkeypatch) -> None:
         get_weather_aqi,
     )
 
-    report = asyncio.run(weather_tools.get_weather_aqi("Delhi"))
+    report = asyncio.run(weather_tools.get_mcp_weather_aqi("Delhi"))
 
     assert report["data"]["aqi"] == 142
     get_weather_aqi.assert_awaited_once_with("Delhi")

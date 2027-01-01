@@ -1,5 +1,6 @@
 import sys
 import os
+import asyncio
 from dotenv import load_dotenv
 
 sys.path.append(os.getcwd())
@@ -11,7 +12,7 @@ def test():
     query = "Does the Weather Demo provide an SLA?"
     print(f"--- Testing search_faq ---")
     try:
-        result1 = search_faq.func(query)
+        result1 = asyncio.run(search_faq.func(query))
         print(f"Result 1:\n{result1}\n")
     except Exception as e:
         print(f"Error: {e}\n")

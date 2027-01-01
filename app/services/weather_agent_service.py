@@ -11,6 +11,10 @@ from app.cache.redis_cache import AsyncRedisCache
 from app.cache.semantic_cache import SemanticCache
 from app.utils.mcp_router import MCPWeatherRouter
 from app.guardrails.hitl_guardrails import detect_consequential_action, needs_location_clarification
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 AgentProvider = Literal["crewai", "langgraph"]
 
@@ -224,7 +228,7 @@ class WeatherAgentService(WeatherAgentInterface):
         session_id: str,
         user_id: str,
     ) -> AgentResponse:
-        print("process_weather_hitl_semantic query: ", query)
+        logger.info("process_weather_hitl_semantic query: %s", query)
 
         query = validate_query(query)
         resolved_city = await self.crewai_orchestrator.get_resolved_city(
@@ -274,7 +278,7 @@ class WeatherAgentService(WeatherAgentInterface):
             )
 
         cache_dimensions = _semantic_cache_dimensions(query)
-        print("process_weather_hitl_semantic cache_dimensions: ", cache_dimensions)
+        logger.info("process_weather_hitl_semantic cache_dimensions: %s", cache_dimensions)
         if cache_dimensions is not None:
             intent, scope = cache_dimensions
 
@@ -282,7 +286,7 @@ class WeatherAgentService(WeatherAgentInterface):
             resolved_city is not None
             and _query_matches_resolved_city(query, resolved_city)
         )
-        print("process_weather_hitl_semantic location_matches: ", location_matches," resolved_city ",resolved_city  )
+        logger.info("process_weather_hitl_semantic location_matches: %s, resolved_city: %s", location_matches, resolved_city)
 
         if (
             cache_dimensions is not None
@@ -296,7 +300,7 @@ class WeatherAgentService(WeatherAgentInterface):
                 location=resolved_city,
                 scope=scope,
             )
-            print("process_weather_hitl_semantic cached_response: ", cached_response)
+            logger.info("process_weather_hitl_semantic cached_response: %s", cached_response)
             if cached_response is not None:
                 await self.crewai_orchestrator.set_user_hitl(
                     query,

@@ -16,7 +16,7 @@ class WeatherFAQService:
     def __init__(self, cache: AsyncRedisCache | None = None) -> None:
         self.cache = cache or AsyncRedisCache()
 
-    async def get_mcp_faq(self, query: str) -> str:
+    async def get_weather_faq(self, query: str) -> str:
         logger.info(">>>> SEARCH FAQ CALLED WITH query=%s", query)
 
         cache_key = f"weather:faq:{query.strip().casefold()}"
@@ -99,6 +99,9 @@ class WeatherFAQService:
         except Exception as exc:
             logger.error("Error searching FAQ: %s", exc, exc_info=True)
             return f"Error searching FAQ knowledge base: {exc}"
+
+    async def get_mcp_faq(self, query: str) -> str:
+        return await self.get_weather_faq(query)
 
 
 weather_faq_service = WeatherFAQService()
