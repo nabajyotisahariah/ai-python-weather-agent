@@ -12,11 +12,11 @@ from app.guardrails.tool_guardrails import validate_tool_call
 logger = logging.getLogger(__name__)
 
 
-class MCPWeatherServiceError(RuntimeError):
+class MCPWeatherUtilsError(RuntimeError):
     pass
 
 
-class MCPWeatherService:
+class MCPWeatherUtils:
     def __init__(self) -> None:
         self.url = settings.mcp_server_url
         self.timeout = settings.weather_timeout_seconds
@@ -47,7 +47,7 @@ class MCPWeatherService:
                     payload = line[len("data:"):].strip()
                     if payload:
                         return json.loads(payload)
-            raise MCPWeatherServiceError("MCP returned an empty SSE response")
+            raise MCPWeatherUtilsError("MCP returned an empty SSE response")
 
         return response.json()
 
@@ -65,7 +65,7 @@ class MCPWeatherService:
 
         result = self._parse_response(response)
         if "error" in result:
-            raise MCPWeatherServiceError(str(result["error"]))
+            raise MCPWeatherUtilsError(str(result["error"]))
         return result
 
     def initialize(self) -> None:
@@ -111,8 +111,8 @@ class MCPWeatherService:
         if result.get("isError"):
             content = result.get("content", [])
             if content:
-                raise MCPWeatherServiceError(str(content[0].get("text", "MCP tool failed")))
-            raise MCPWeatherServiceError("MCP tool failed")
+                raise MCPWeatherUtilsError(str(content[0].get("text", "MCP tool failed")))
+            raise MCPWeatherUtilsError("MCP tool failed")
 
         if "structuredContent" in result:
             return result["structuredContent"]
@@ -123,4 +123,4 @@ class MCPWeatherService:
         return result
 
 
-mcp_weather_service = MCPWeatherService()
+mcp_weather_utils = MCPWeatherUtils()

@@ -14,7 +14,7 @@ from app.agents.crewai import (
 )
 from app.guardrails.input_guardrails import validate_query
 from app.guardrails.tool_guardrails import validate_tool_call
-from app.services.mcp_weather_service import MCPWeatherServiceError, mcp_weather_service
+from app.utils.mcp_utils import MCPWeatherUtilsError, mcp_weather_utils
 
 logger = logging.getLogger(__name__)
 
@@ -31,8 +31,8 @@ def _get_current_weather_mcp(
 ) -> str:
     validate_tool_call("get_weather", {"city": city})
     try:
-        result = mcp_weather_service.call_tool("get_weather", {"city": city})
-    except MCPWeatherServiceError as exc:
+        result = mcp_weather_utils.call_tool("get_weather", {"city": city})
+    except MCPWeatherUtilsError as exc:
         logger.error("MCP get_weather call failed: %s", exc)
         raise
     if on_city_resolved is not None:
@@ -47,11 +47,11 @@ def _get_weather_forecast_mcp(
 ) -> str:
     validate_tool_call("get_weather_forecast", {"city": city, "days": days})
     try:
-        result = mcp_weather_service.call_tool(
+        result = mcp_weather_utils.call_tool(
             "get_weather_forecast",
             {"city": city, "days": days},
         )
-    except MCPWeatherServiceError as exc:
+    except MCPWeatherUtilsError as exc:
         logger.error("MCP get_weather_forecast call failed: %s", exc)
         raise
     if on_city_resolved is not None:
@@ -62,8 +62,8 @@ def _get_weather_forecast_mcp(
 def _search_faq_mcp(query: str) -> str:
     validate_tool_call("search_faq", {"query": query})
     try:
-        result = mcp_weather_service.call_tool("search_faq", {"query": query})
-    except MCPWeatherServiceError as exc:
+        result = mcp_weather_utils.call_tool("search_faq", {"query": query})
+    except MCPWeatherUtilsError as exc:
         logger.error("MCP search_faq call failed: %s", exc)
         raise
     return _format_mcp_result(result)

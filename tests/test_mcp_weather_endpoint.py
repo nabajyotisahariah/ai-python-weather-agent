@@ -2,9 +2,9 @@ import asyncio
 import json
 from unittest.mock import AsyncMock
 
-from app.services.mcp_weather_service import (
-    MCPWeatherService,
-    MCPWeatherServiceError,
+from app.utils.mcp_utils import (
+    MCPWeatherUtils,
+    MCPWeatherUtilsError,
 )
 from app.services.mcp_weather_router import (
     MCPWeatherRouter,
@@ -13,10 +13,10 @@ from app.services.mcp_weather_router import (
 from app.services.weather_agent_service import WeatherAgentService
 
 
-def test_mcp_weather_service_parses_structured_tool_result(
+def test_mcp_weather_utils_parses_structured_tool_result(
     monkeypatch,
 ) -> None:
-    service = MCPWeatherService()
+    service = MCPWeatherUtils()
 
     class FakeResponse:
         headers = {"content-type": "application/json"}
@@ -106,7 +106,7 @@ def test_mcp_router_uses_mcp_tool_names(monkeypatch) -> None:
             return {"message": "ok"}
 
         monkeypatch.setattr(
-            "app.services.mcp_weather_router.mcp_weather_service.call_tool",
+            "app.services.mcp_weather_router.mcp_weather_utils.call_tool",
             fake_call_tool,
         )
 
@@ -135,7 +135,7 @@ def test_mcp_router_calls_multiple_tools(monkeypatch) -> None:
             return {"message": name}
 
         monkeypatch.setattr(
-            "app.services.mcp_weather_router.mcp_weather_service.call_tool",
+            "app.services.mcp_weather_router.mcp_weather_utils.call_tool",
             fake_call_tool,
         )
 
@@ -168,13 +168,13 @@ def test_mcp_router_skips_failed_tool_and_continues(monkeypatch) -> None:
         def fake_call_tool(name, arguments):
             calls.append((name, arguments))
             if name == "get_mcp_weather_aqi":
-                raise MCPWeatherServiceError(
+                raise MCPWeatherUtilsError(
                     "WAQI provider did not return air-quality data"
                 )
             return {"message": name}
 
         monkeypatch.setattr(
-            "app.services.mcp_weather_router.mcp_weather_service.call_tool",
+            "app.services.mcp_weather_router.mcp_weather_utils.call_tool",
             fake_call_tool,
         )
 
@@ -200,7 +200,7 @@ def test_mcp_router_formats_structured_current_weather(monkeypatch) -> None:
         router = MCPWeatherRouter()
 
         monkeypatch.setattr(
-            "app.services.mcp_weather_router.mcp_weather_service.call_tool",
+            "app.services.mcp_weather_router.mcp_weather_utils.call_tool",
             lambda name, arguments: {
                 "status": "success",
                 "message": None,
@@ -244,7 +244,7 @@ def test_mcp_router_parses_json_text_current_weather(monkeypatch) -> None:
         )
 
         monkeypatch.setattr(
-            "app.services.mcp_weather_router.mcp_weather_service.call_tool",
+            "app.services.mcp_weather_router.mcp_weather_utils.call_tool",
             lambda name, arguments: json_text,
         )
 

@@ -7,13 +7,13 @@ body:
   type: json
   content: "{\r
 
-    \    /*\"query\": \"What is the temparature for Delhi?\",*/\r
+    \    \"query\": \"What is the temparature for Delhi?\",\r
 
     \    /*\"query\": \"What is the AQI for Delhi?\",*/\r
 
     \    /*\"query\": \"What is the weather forecast for Delhi?\",*/\r
 
-    \    \"query\": \"Is this API free?\",\r
+    \    /*\"query\": \"Is this API free?\",*/\r
 
     \    /*\"query\": \"What is the current weather in Delhi, and what is the forecast for the upcoming days?\",*/\r
 

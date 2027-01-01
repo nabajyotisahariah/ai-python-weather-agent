@@ -6,9 +6,9 @@ from typing import Any
 
 import httpx
 
-from app.services.mcp_weather_service import (
-    MCPWeatherServiceError,
-    mcp_weather_service,
+from app.utils.mcp_utils import (
+    MCPWeatherUtilsError,
+    mcp_weather_utils,
 )
 
 
@@ -300,7 +300,7 @@ class MCPWeatherRouter:
         for tool_name, arguments in calls:
             try:
                 result = await asyncio.to_thread(
-                    mcp_weather_service.call_tool,
+                    mcp_weather_utils.call_tool,
                     tool_name,
                     arguments,
                 )
@@ -308,7 +308,7 @@ class MCPWeatherRouter:
                 responses.append(_format_mcp_result(result, city))
                 successful_tools.append(tool_name)
             except (
-                MCPWeatherServiceError,
+                MCPWeatherUtilsError,
                 httpx.HTTPError,
                 json.JSONDecodeError,
             ) as exc:
@@ -319,7 +319,7 @@ class MCPWeatherRouter:
                 )
 
         if not successful_tools:
-            raise MCPWeatherServiceError(
+            raise MCPWeatherUtilsError(
                 "All requested MCP weather tools failed"
             )
 
