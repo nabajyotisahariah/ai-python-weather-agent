@@ -6,7 +6,7 @@ from app.utils.mcp_utils import (
     MCPWeatherUtils,
     MCPWeatherUtilsError,
 )
-from app.services.mcp_weather_router import (
+from app.utils.mcp_router import (
     MCPWeatherRouter,
     _format_mcp_result,
 )

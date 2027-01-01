@@ -9,7 +9,7 @@ from app.schema.weather import AgentResponse, Status
 from app.services.interface.weather_agent_interface import WeatherAgentInterface
 from app.cache.redis_cache import AsyncRedisCache
 from app.cache.semantic_cache import SemanticCache
-from app.services.mcp_weather_router import MCPWeatherRouter
+from app.utils.mcp_router import MCPWeatherRouter
 from app.guardrails.hitl_guardrails import detect_consequential_action, needs_location_clarification
 
 AgentProvider = Literal["crewai", "langgraph"]
